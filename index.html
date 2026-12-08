@@ -1,1172 +1,139 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cripta de Ceniza — Primera Persona</title>
-  <style>
-    /* ==========================================================================
-       1. VARIABLES Y ESTÉTICA DARK FANTASY
-       ========================================================================== */
-    :root {
-      --bg-void: #08070b;
-      --bg-stone: #131119;
-      --bg-panel: #1a1723;
-      --bg-elevated: #242030;
-
-      --border-stone: #322d42;
-      --border-steel: #544d6b;
-      --border-gold: #c29248;
-
-      --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-      --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --font-mono: "Cascadia Code", "Fira Code", Consolas, monospace;
-
-      --text-primary: #ece7f5;
-      --text-muted: #9890aa;
-      --color-hp: #cf3c3c;
-      --color-mp: #3c7ee0;
-      --color-gold: #e6b057;
-      --color-heal: #4cb06d;
-
-      --radius-sm: 4px;
-      --radius-md: 8px;
-      --shadow-panel: 0 10px 28px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      --shadow-inset: inset 0 2px 10px rgba(0, 0, 0, 0.85);
-      --glow-gold: 0 0 14px rgba(230, 176, 87, 0.35);
-      --glow-danger: 0 0 16px rgba(207, 60, 60, 0.5);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--bg-void);
-      background-image: radial-gradient(circle at 50% 0%, #1d182b 0%, transparent 65%);
-      color: var(--text-primary);
-      font-family: var(--font-ui);
-      min-height: 100dvh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 0.9rem;
-    }
-
-    .game-shell {
-      width: 100%;
-      max-width: 1160px;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      grid-template-columns: 1fr 350px;
-      grid-template-areas:
-        "hud hud"
-        "viewport sidebar"
-        "footer footer";
-      gap: 0.95rem;
-    }
-
-    /* ==========================================================================
-       2. HUD SUPERIOR (<header>)
-       ========================================================================== */
-    .hud {
-      grid-area: hud;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-stone);
-      border-radius: var(--radius-md);
-      padding: 0.8rem 1.2rem;
-      box-shadow: var(--shadow-panel);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-    }
-
-    .brand h1 {
-      font-family: var(--font-display);
-      font-size: 1.3rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--color-gold);
-    }
-
-    .compass-badge {
-      background: var(--bg-stone);
-      border: 1px solid var(--border-gold);
-      color: var(--color-gold);
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      padding: 0.22rem 0.6rem;
-      border-radius: var(--radius-sm);
-    }
-
-    .vitals-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.15rem;
-      flex: 1;
-      justify-content: center;
-    }
-
-    .bar-box {
-      flex: 1;
-      min-width: 155px;
-      max-width: 215px;
-    }
-
-    .bar-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: 0.25rem;
-      font-weight: 600;
-    }
-
-    .bar-track {
-      height: 11px;
-      background: var(--bg-void);
-      border: 1px solid var(--border-steel);
-      border-radius: 3px;
-      overflow: hidden;
-      box-shadow: var(--shadow-inset);
-    }
-
-    .bar-fill {
-      height: 100%;
-      width: 100%;
-      transition: width 0.3s ease;
-    }
-
-    .bar-fill.hp { background: linear-gradient(90deg, #871a1a, var(--color-hp)); }
-    .bar-fill.mp { background: linear-gradient(90deg, #1a4482, var(--color-mp)); }
-
-    .stats-strip {
-      display: flex;
-      gap: 0.65rem;
-      font-family: var(--font-mono);
-      font-size: 0.84rem;
-    }
-
-    .stat-pill {
-      background: var(--bg-stone);
-      border: 1px solid var(--border-stone);
-      padding: 0.32rem 0.6rem;
-      border-radius: var(--radius-sm);
-    }
-
-    /* ==========================================================================
-       3. VIEWPORT EN PRIMERA PERSONA (<main>)
-       ========================================================================== */
-    .viewport {
-      grid-area: viewport;
-      background: var(--bg-stone);
-      border: 1px solid var(--border-stone);
-      border-radius: var(--radius-md);
-      padding: 1rem;
-      box-shadow: var(--shadow-panel);
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .scene-frame {
-      position: relative;
-      width: 100%;
-      height: 390px;
-      background: #07060a;
-      border: 2px solid var(--border-steel);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      perspective: 750px;
-      box-shadow: var(--shadow-inset);
-    }
-
-    /* Escenario geométrico en primera persona */
-    .fp-world {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.25s ease, filter 0.25s ease;
-    }
-
-    .fp-ceiling {
-      position: absolute;
-      inset: 0 0 50% 0;
-      background: linear-gradient(180deg, #07060a 0%, #161320 100%);
-      clip-path: polygon(0% 0%, 100% 0%, 76% 100%, 24% 100%);
-    }
-
-    .fp-floor {
-      position: absolute;
-      inset: 50% 0 0 0;
-      background:
-        repeating-linear-gradient(
-          to bottom,
-          rgba(255, 255, 255, 0.035) 0px,
-          rgba(255, 255, 255, 0.035) 1px,
-          transparent 1px,
-          transparent 26px
-        ),
-        linear-gradient(180deg, #1b1726 0%, #0b0910 100%);
-      clip-path: polygon(24% 0%, 76% 0%, 100% 100%, 0% 100%);
-    }
-
-    .fp-wall-left,
-    .fp-wall-right {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 24%;
-      background: linear-gradient(180deg, #211c2e 0%, #120f1a 100%);
-      border-bottom: 4px solid #09070d;
-    }
-
-    .fp-wall-left {
-      left: 0;
-      clip-path: polygon(0% 0%, 100% 24%, 100% 76%, 0% 100%);
-      border-right: 1px solid var(--border-stone);
-    }
-
-    .fp-wall-right {
-      right: 0;
-      clip-path: polygon(0% 24%, 100% 0%, 100% 100%, 0% 76%);
-      border-left: 1px solid var(--border-stone);
-    }
-
-    /* Muro frontal (presente si está bloqueado o al fondo del pasillo) */
-    .fp-backwall {
-      position: absolute;
-      left: 24%;
-      right: 24%;
-      top: 24%;
-      bottom: 24%;
-      background: radial-gradient(circle at 50% 45%, #272238 0%, #120f1a 85%);
-      border: 2px solid var(--border-stone);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.25s ease;
-    }
-
-    .fp-backwall.open-path {
-      left: 34%;
-      right: 34%;
-      top: 31%;
-      bottom: 31%;
-      background: radial-gradient(circle at 50% 50%, #15121f 0%, #060508 90%);
-      border-color: #252133;
-    }
-
-    .fp-backwall.blocked-wall {
-      left: 14%;
-      right: 14%;
-      top: 12%;
-      bottom: 12%;
-      background:
-        repeating-linear-gradient(90deg, rgba(0,0,0,0.28) 0 42px, transparent 42px 44px),
-        repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0 34px, transparent 34px 36px),
-        radial-gradient(circle at 50% 40%, #2c263e 0%, #14111d 85%);
-      border: 3px solid var(--border-steel);
-    }
-
-    /* Entidad u objeto en el centro de la vista */
-    .fp-entity {
-      position: relative;
-      z-index: 3;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      pointer-events: none;
-      animation: idleFloat 2.6s ease-in-out infinite;
-    }
-
-    .fp-sprite {
-      font-size: 4.5rem;
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.9));
-      line-height: 1;
-    }
-
-    .fp-sprite.boss-sprite {
-      font-size: 5.4rem;
-      filter: drop-shadow(0 0 22px rgba(207, 60, 60, 0.55));
-    }
-
-    .fp-tag {
-      margin-top: 0.55rem;
-      background: rgba(12, 10, 17, 0.88);
-      border: 1px solid var(--border-steel);
-      padding: 0.25rem 0.7rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      font-family: var(--font-mono);
-      color: var(--text-primary);
-    }
-
-    .fp-hp-mini {
-      margin-top: 0.35rem;
-      width: 140px;
-      height: 7px;
-      background: #290e11;
-      border: 1px solid var(--color-hp);
-      border-radius: 3px;
-      overflow: hidden;
-    }
-
-    .fp-hp-mini-fill {
-      height: 100%;
-      background: var(--color-hp);
-      transition: width 0.25s ease;
-    }
-
-    /* Superposición HUD dentro de la vista 1ra persona */
-    .fp-overlay-top {
-      position: absolute;
-      top: 0.65rem;
-      left: 0.65rem;
-      right: 0.65rem;
-      z-index: 5;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-    }
-
-    .fp-location-box {
-      background: rgba(14, 12, 20, 0.85);
-      border: 1px solid var(--border-stone);
-      padding: 0.4rem 0.7rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-    }
-
-    .fp-location-box strong {
-      display: block;
-      color: var(--color-gold);
-      font-family: var(--font-display);
-      font-size: 0.92rem;
-    }
-
-    /* Minimapa táctico 5x5 */
-    .minimap {
-      background: rgba(10, 9, 15, 0.88);
-      border: 1px solid var(--border-steel);
-      border-radius: var(--radius-sm);
-      padding: 0.35rem;
-      display: grid;
-      grid-template-columns: repeat(5, 14px);
-      grid-template-rows: repeat(5, 14px);
-      gap: 2px;
-    }
-
-    .mm-cell {
-      width: 14px;
-      height: 14px;
-      background: #14121c;
-      border-radius: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.55rem;
-    }
-
-    .mm-cell.seen { background: #262234; }
-    .mm-cell.boss-hint { border: 1px solid rgba(207, 60, 60, 0.65); }
-    .mm-cell.here {
-      background: var(--color-gold);
-      color: #08070b;
-      font-weight: 700;
-    }
-
-    /* Controles de navegación en 1ra persona */
-    .nav-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.5rem;
-    }
-
-    /* ==========================================================================
-       4. PANEL LATERAL: ACCIONES Y CRÓNICA (<aside>)
-       ========================================================================== */
-    .sidebar {
-      grid-area: sidebar;
-      display: flex;
-      flex-direction: column;
-      gap: 0.95rem;
-    }
-
-    .panel-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-stone);
-      border-radius: var(--radius-md);
-      padding: 0.95rem;
-      box-shadow: var(--shadow-panel);
-    }
-
-    .panel-title {
-      font-family: var(--font-display);
-      font-size: 0.92rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--color-gold);
-      margin-bottom: 0.7rem;
-      padding-bottom: 0.35rem;
-      border-bottom: 1px solid var(--border-stone);
-    }
-
-    .actions-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.5rem;
-    }
-
-    .btn {
-      background: linear-gradient(180deg, #2b2738 0%, #1c1926 100%);
-      border: 1px solid var(--border-steel);
-      color: var(--text-primary);
-      font-family: var(--font-ui);
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 0.6rem 0.5rem;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.18rem;
-      transition: transform 0.12s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .btn small {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-
-    .btn:hover:not(:disabled) {
-      border-color: var(--color-gold);
-      transform: translateY(-1px);
-    }
-
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .btn:focus-visible {
-      outline: 2px solid var(--color-gold);
-      outline-offset: 2px;
-    }
-
-    .btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .btn-combat:not(:disabled) {
-      border-color: var(--color-hp);
-    }
-
-    .btn-combat:hover:not(:disabled) {
-      box-shadow: var(--glow-danger);
-    }
-
-    .btn-span2 {
-      grid-column: span 2;
-    }
-
-    .log-panel {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .log-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-      max-height: 235px;
-      overflow-y: auto;
-      font-size: 0.8rem;
-    }
-
-    .log-entry {
-      padding: 0.38rem 0.55rem;
-      background: var(--bg-stone);
-      border-left: 3px solid var(--border-steel);
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      animation: fadeSlide 0.2s ease-out;
-    }
-
-    .log-entry.combat { border-left-color: var(--color-hp); }
-    .log-entry.loot { border-left-color: var(--color-gold); }
-    .log-entry.magic { border-left-color: var(--color-mp); }
-    .log-entry.heal { border-left-color: var(--color-heal); }
-
-    /* ==========================================================================
-       5. MODAL DE FIN DE PARTIDA Y FOOTER
-       ========================================================================== */
-    .end-modal {
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      background: rgba(8, 7, 11, 0.92);
-      backdrop-filter: blur(4px);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 1.5rem;
-    }
-
-    .end-modal.active {
-      display: flex;
-    }
-
-    .end-modal h2 {
-      font-family: var(--font-display);
-      font-size: 1.9rem;
-      margin-bottom: 0.5rem;
-      text-transform: uppercase;
-    }
-
-    .end-modal.victory h2 { color: var(--color-gold); }
-    .end-modal.defeat h2 { color: var(--color-hp); }
-
-    .end-modal p {
-      color: var(--text-muted);
-      max-width: 360px;
-      margin-bottom: 1.25rem;
-      font-size: 0.92rem;
-    }
-
-    footer {
-      grid-area: footer;
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    /* ==========================================================================
-       6. ANIMACIONES CSS (@keyframes)
-       ========================================================================== */
-    @keyframes idleFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-
-    @keyframes stepForward {
-      0% { transform: scale(0.94) translateY(6px); opacity: 0.7; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
-    }
-
-    @keyframes hitShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px) rotate(-1deg); }
-      40% { transform: translateX(8px) rotate(1deg); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(5px); }
-    }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateX(-5px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
-    .anim-step {
-      animation: stepForward 0.24s ease-out;
-    }
-
-    .anim-hurt {
-      animation: hitShake 0.35s ease;
-      filter: sepia(0.55) hue-rotate(-35deg) saturate(1.8);
-    }
-
-    /* ==========================================================================
-       7. RESPONSIVE
-       ========================================================================== */
-    @media (max-width: 900px) {
-      .game-shell {
-        grid-template-columns: 1fr;
-        grid-template-areas:
-          "hud"
-          "viewport"
-          "sidebar"
-          "footer";
-      }
-
-      .scene-frame {
-        height: 310px;
-      }
-
-      .nav-bar {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111827">
+<title>Ciudad Libre — Mundo Abierto</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87b9d8;font-family:system-ui,Arial;color:#fff}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:rgba(9,16,27,.78);border:1px solid #ffffff28;border-radius:12px;padding:10px 13px;backdrop-filter:blur(6px)}
+#brand{position:absolute;top:12px;left:12px;font-weight:900;letter-spacing:1px;font-size:15px}
+#stats{position:absolute;top:52px;left:12px;width:170px;font-size:12px}
+.bar{height:7px;background:#ffffff25;border-radius:9px;margin:5px 0 9px;overflow:hidden}.fill{height:100%;width:100%;background:#55d68b}
+#mission{position:absolute;top:12px;right:12px;max-width:210px;font-size:12px;text-align:right}
+#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:12px;text-align:center;white-space:nowrap}
+#message{position:absolute;top:28%;left:50%;transform:translate(-50%,-50%);font-weight:800;text-shadow:0 2px 8px #000;font-size:20px;text-align:center}
+#controls{position:fixed;inset:0;pointer-events:none}
+#stick{position:absolute;bottom:24px;left:22px;width:118px;height:118px;border-radius:50%;background:#07111c55;border:2px solid #ffffff55;pointer-events:auto;touch-action:none}
+#nub{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:#ffffff9c;border:2px solid white}
+.actions{position:absolute;right:18px;bottom:24px;display:flex;gap:10px;align-items:end;pointer-events:auto}
+.action{width:58px;height:58px;border-radius:50%;border:1px solid #ffffff88;background:#101c2dcc;color:white;font-weight:800;touch-action:none}
+#drive{width:68px;height:68px;background:#b45309dd}
+@media (hover:hover) and (pointer:fine){#stick,.actions{display:none}}
+@media(max-width:600px){#mission{max-width:150px}#hint{bottom:155px;font-size:10px}#stats{width:145px}.panel{padding:8px 10px}}
+</style>
 </head>
 <body>
-  <div class="game-shell" id="game-shell">
-    <!-- HUD -->
-    <header class="hud" aria-label="Estado del explorador">
-      <div class="brand">
-        <h1>Cripta de Ceniza</h1>
-        <span class="compass-badge" id="facing-badge">NORTE</span>
-      </div>
+<div id="game"></div>
+<div id="hud">
+ <div id="brand" class="panel">CIUDAD LIBRE <span style="color:#fbbf24">3D</span></div>
+ <div id="stats" class="panel">SALUD <span id="healthN">100</span><div class="bar"><div class="fill" id="health"></div></div>ENERGÍA <span id="energyN">100</span><div class="bar"><div class="fill" id="energy" style="background:#60a5fa"></div></div></div>
+ <div id="mission" class="panel">MUNDO ABIERTO<br><b id="status">Explorá la ciudad</b><br><span id="cash">$ 250</span></div>
+ <div id="hint" class="panel">WASD: moverse · Mouse: mirar · E: entrar/salir del auto · Shift: correr</div>
+ <div id="message"></div>
+</div>
+<div id="controls">
+ <div id="stick"><div id="nub"></div></div>
+ <div class="actions">
+  <button class="action" id="run">CORRER</button>
+  <button class="action" id="drive">E / AUTO</button>
+ </div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-      <div class="vitals-group">
-        <div class="bar-box">
-          <div class="bar-label">
-            <span>Salud (HP)</span>
-            <span id="hp-text">100 / 100</span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill hp" id="hp-fill"></div>
-          </div>
-        </div>
-
-        <div class="bar-box">
-          <div class="bar-label">
-            <span>Éter (MP)</span>
-            <span id="mp-text">50 / 50</span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill mp" id="mp-fill"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="stats-strip">
-        <div class="stat-pill" title="Ataque">⚔️ <span id="atk-text">15</span></div>
-        <div class="stat-pill" title="Pociones">🧪 <span id="potions-text">2</span></div>
-        <div class="stat-pill" title="Oro de Ceniza">🪙 <span id="gold-text">0</span></div>
-      </div>
-    </header>
-
-    <!-- VISTA EN PRIMERA PERSONA -->
-    <main class="viewport" aria-label="Vista en primera persona">
-      <div class="scene-frame">
-        <div class="fp-world" id="fp-world">
-          <div class="fp-ceiling"></div>
-          <div class="fp-floor"></div>
-          <div class="fp-wall-left"></div>
-          <div class="fp-wall-right"></div>
-
-          <div class="fp-backwall" id="fp-backwall">
-            <div class="fp-entity" id="fp-entity">
-              <div class="fp-sprite" id="fp-sprite">🕯️</div>
-              <div class="fp-tag" id="fp-tag">Pasillo silencioso</div>
-              <div class="fp-hp-mini" id="fp-hp-bar" style="display: none;">
-                <div class="fp-hp-mini-fill" id="fp-hp-fill"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="fp-overlay-top">
-          <div class="fp-location-box">
-            <strong id="room-title">Cámara [1, 1]</strong>
-            <span id="room-sub">Despejada</span>
-          </div>
-          <div class="minimap" id="minimap" aria-label="Minimapa de la cripta"></div>
-        </div>
-
-        <div class="end-modal" id="end-modal" role="dialog" aria-modal="true">
-          <h2 id="modal-title">Fin</h2>
-          <p id="modal-desc"></p>
-          <button type="button" class="btn" id="btn-restart">Reiniciar Expedición</button>
-        </div>
-      </div>
-
-      <!-- CONTROLES DE MOVIMIENTO EN 1RA PERSONA -->
-      <nav class="nav-bar" aria-label="Controles de exploración">
-        <button type="button" class="btn" id="btn-turn-left">↺ Girar Izq. <small>[Q / ←]</small></button>
-        <button type="button" class="btn" id="btn-forward">▲ Avanzar <small>[W / ↑]</small></button>
-        <button type="button" class="btn" id="btn-turn-right">↻ Girar Der. <small>[E / →]</small></button>
-        <button type="button" class="btn" id="btn-back">▼ Retroceder <small>[S / ↓]</small></button>
-      </nav>
-    </main>
-
-    <!-- ACCIONES Y REGISTRO -->
-    <aside class="sidebar">
-      <section class="panel-card" aria-label="Acciones del jugador">
-        <h2 class="panel-title">Acciones</h2>
-        <div class="actions-grid">
-          <button type="button" class="btn btn-combat" id="btn-attack" disabled>
-            ⚔️ Tajo de Acero
-            <small>En combate</small>
-          </button>
-          <button type="button" class="btn btn-combat" id="btn-skill" disabled>
-            🔥 Rayo Etéreo
-            <small>15 MP · Daño alto</small>
-          </button>
-          <button type="button" class="btn" id="btn-interact" disabled>
-            ✋ Investigar / Abrir
-            <small>En la sala actual</small>
-          </button>
-          <button type="button" class="btn" id="btn-potion">
-            🧪 Beber Poción
-            <small>+35 HP</small>
-          </button>
-          <button type="button" class="btn btn-span2" id="btn-meditate">
-            🕯️ Meditar en la Penumbra
-            <small>+15 MP (posible frío espectral)</small>
-          </button>
-        </div>
-      </section>
-
-      <section class="panel-card log-panel" aria-label="Crónica de eventos">
-        <h2 class="panel-title">Crónica</h2>
-        <ul class="log-list" id="log-list" aria-live="polite"></ul>
-      </section>
-    </aside>
-
-    <footer>
-      Usa W/A/S/D o las flechas para girar y desplazarte en primera persona · Derrota al Guardián (💀) en [5, 5].
-    </footer>
-  </div>
-
-  <script>
-    (() => {
-      "use strict";
-
-      const SIZE = 5;
-      // 0: Norte (-r), 1: Este (+c), 2: Sur (+r), 3: Oeste (-c)
-      const DIRS = [
-        { name: "NORTE", dr: -1, dc: 0 },
-        { name: "ESTE",  dr: 0,  dc: 1 },
-        { name: "SUR",   dr: 1,  dc: 0 },
-        { name: "OESTE", dr: 0,  dc: -1 }
-      ];
-
-      const TYPES = {
-        EMPTY: "empty",
-        WALL: "wall",
-        ENEMY: "enemy",
-        BOSS: "boss",
-        CHEST: "chest",
-        TRAP: "trap"
-      };
-
-      let state = {};
-
-      function createWorld() {
-        const grid = Array.from({ length: SIZE }, (_, r) =>
-          Array.from({ length: SIZE }, (_, c) => ({
-            r,
-            c,
-            type: TYPES.EMPTY,
-            seen: false,
-            resolved: false,
-            enemyName: "",
-            hp: 0,
-            maxHp: 0,
-            atk: 0
-          }))
-        );
-
-        grid[0][0].seen = true;
-        grid[0][0].resolved = true;
-
-        const boss = grid[SIZE - 1][SIZE - 1];
-        boss.type = TYPES.BOSS;
-        boss.enemyName = "Guardián de Ceniza";
-        boss.maxHp = 58;
-        boss.hp = 58;
-        boss.atk = 14;
-
-        // Celdas bloqueadas con muro de piedra para crear pasillos
-        const fixedWalls = [
-          { r: 1, c: 1 },
-          { r: 2, c: 3 },
-          { r: 3, c: 1 }
-        ];
-        fixedWalls.forEach(({ r, c }) => {
-          grid[r][c].type = TYPES.WALL;
-          grid[r][c].resolved = true;
-        });
-
-        const candidates = [];
-        for (let r = 0; r < SIZE; r++) {
-          for (let c = 0; c < SIZE; c++) {
-            const isStart = r === 0 && c === 0;
-            const isBoss = r === SIZE - 1 && c === SIZE - 1;
-            const isWall = grid[r][c].type === TYPES.WALL;
-            if (!isStart && !isBoss && !isWall) {
-              candidates.push({ r, c });
-            }
-          }
-        }
-
-        for (let i = candidates.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-        }
-
-        const encounterPool = [
-          TYPES.ENEMY, TYPES.ENEMY, TYPES.ENEMY, TYPES.ENEMY,
-          TYPES.CHEST, TYPES.CHEST, TYPES.CHEST, TYPES.CHEST,
-          TYPES.TRAP, TYPES.TRAP, TYPES.TRAP
-        ];
-
-        encounterPool.forEach((type, idx) => {
-          const { r, c } = candidates[idx];
-          const tile = grid[r][c];
-          tile.type = type;
-          if (type === TYPES.ENEMY) {
-            tile.enemyName = "Espectro de Ceniza";
-            tile.maxHp = 28;
-            tile.hp = 28;
-            tile.atk = 9;
-          }
-        });
-
-        return {
-          player: {
-            r: 0,
-            c: 0,
-            dir: 1, // Mira hacia el Este al iniciar
-            hp: 100,
-            maxHp: 100,
-            mp: 50,
-            maxMp: 50,
-            atk: 15,
-            potions: 2,
-            gold: 0
-          },
-          grid,
-          inCombat: false,
-          gameOver: false
-        };
-      }
-
-      const dom = {
-        shell: document.getElementById("game-shell"),
-        fpWorld: document.getElementById("fp-world"),
-        fpBackwall: document.getElementById("fp-backwall"),
-        fpSprite: document.getElementById("fp-sprite"),
-        fpTag: document.getElementById("fp-tag"),
-        fpHpBar: document.getElementById("fp-hp-bar"),
-        fpHpFill: document.getElementById("fp-hp-fill"),
-        facingBadge: document.getElementById("facing-badge"),
-        roomTitle: document.getElementById("room-title"),
-        roomSub: document.getElementById("room-sub"),
-        minimap: document.getElementById("minimap"),
-        hpText: document.getElementById("hp-text"),
-        hpFill: document.getElementById("hp-fill"),
-        mpText: document.getElementById("mp-text"),
-        mpFill: document.getElementById("mp-fill"),
-        atkText: document.getElementById("atk-text"),
-        potionsText: document.getElementById("potions-text"),
-        goldText: document.getElementById("gold-text"),
-        logList: document.getElementById("log-list"),
-        btnTurnLeft: document.getElementById("btn-turn-left"),
-        btnForward: document.getElementById("btn-forward"),
-        btnTurnRight: document.getElementById("btn-turn-right"),
-        btnBack: document.getElementById("btn-back"),
-        btnAttack: document.getElementById("btn-attack"),
-        btnSkill: document.getElementById("btn-skill"),
-        btnInteract: document.getElementById("btn-interact"),
-        btnPotion: document.getElementById("btn-potion"),
-        btnMeditate: document.getElementById("btn-meditate"),
-        modal: document.getElementById("end-modal"),
-        modalTitle: document.getElementById("modal-title"),
-        modalDesc: document.getElementById("modal-desc"),
-        btnRestart: document.getElementById("btn-restart")
-      };
-
-      function logMsg(text, kind = "info") {
-        const li = document.createElement("li");
-        li.className = `log-entry ${kind}`;
-        li.textContent = text;
-        dom.logList.prepend(li);
-        if (dom.logList.children.length > 24) {
-          dom.logList.removeChild(dom.logList.lastChild);
-        }
-      }
-
-      function playAnim(el, cls) {
-        el.classList.remove(cls);
-        void el.offsetWidth;
-        el.classList.add(cls);
-      }
-
-      function currentTile() {
-        return state.grid[state.player.r][state.player.c];
-      }
-
-      function getFrontCoord(step = 1) {
-        const d = DIRS[state.player.dir];
-        return {
-          r: state.player.r + d.dr * step,
-          c: state.player.c + d.dc * step
-        };
-      }
-
-      function turn(delta) {
-        if (state.gameOver || state.inCombat) return;
-        state.player.dir = (state.player.dir + delta + 4) % 4;
-        playAnim(dom.fpWorld, "anim-step");
-        render();
-      }
-
-      function step(forward = true) {
-        if (state.gameOver || state.inCombat) return;
-        const d = DIRS[state.player.dir];
-        const nr = state.player.r + (forward ? d.dr : -d.dr);
-        const nc = state.player.c + (forward ? d.dc : -d.dc);
-
-        if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) {
-          logMsg("Un muro de piedra cierra el paso en esa dirección.");
-          return;
-        }
-
-        const target = state.grid[nr][nc];
-        target.seen = true;
-
-        if (target.type === TYPES.WALL) {
-          logMsg("Muro macizo: no puedes avanzar por aquí.");
-          render();
-          return;
-        }
-
-        state.player.r = nr;
-        state.player.c = nc;
-        playAnim(dom.fpWorld, "anim-step");
-
-        if (!target.resolved) {
-          if (target.type === TYPES.ENEMY || target.type === TYPES.BOSS) {
-            state.inCombat = true;
-            logMsg(`¡${target.enemyName} surge de las sombras!`, "combat");
-          } else if (target.type === TYPES.TRAP) {
-            target.resolved = true;
-            const dmg = 12;
-            state.player.hp = Math.max(0, state.player.hp - dmg);
-            playAnim(dom.shell, "anim-hurt");
-            logMsg(`¡Trampa de púas activada! Recibes ${dmg} de daño.`, "combat");
-            checkDeath();
-          } else if (target.type === TYPES.EMPTY) {
-            target.resolved = true;
-            logMsg("Avanzas a una cámara silenciosa cubierta de ceniza.");
-          } else if (target.type === TYPES.CHEST) {
-            logMsg("Ves un cofre antiguo en la sala. Usa 'Investigar / Abrir'.", "loot");
-          }
-        }
-
-        render();
-      }
-
-      function interactCurrent() {
-        if (state.gameOver || state.inCombat) return;
-        const tile = currentTile();
-        if (tile.type === TYPES.CHEST && !tile.resolved) {
-          tile.resolved = true;
-          const r = Math.random();
-          if (r < 0.4) {
-            state.player.potions += 1;
-            logMsg("Abres el cofre y hallas 1 Poción de Sangre.", "loot");
-          } else if (r < 0.75) {
-            state.player.atk += 3;
-            logMsg("Hallaste una piedra de afilar rúnica (+3 ATK).", "loot");
-          } else {
-            const gold = 25 + Math.floor(Math.random() * 20);
-            state.player.gold += gold;
-            logMsg(`Recolectas ${gold} monedas de ceniza del cofre.`, "loot");
-          }
-          render();
-        }
-      }
-
-      function attack(heavy = false) {
-        if (!state.inCombat || state.gameOver) return;
-        const enemy = currentTile();
-        let dmg = state.player.atk + Math.floor(Math.random() * 4);
-
-        if (heavy) {
-          if (state.player.mp < 15) return;
-          state.player.mp -= 15;
-          dmg = Math.round(dmg * 1.9);
-          logMsg(`¡Rayo Etéreo impacta por ${dmg} de daño!`, "magic");
-        } else {
-          logMsg(`Asestas un tajo por ${dmg} de daño.`, "combat");
-        }
-
-        enemy.hp = Math.max(0, enemy.hp - dmg);
-        playAnim(dom.fpSprite, "anim-step");
-
-        if (enemy.hp === 0) {
-          const isBoss = enemy.type === TYPES.BOSS;
-          enemy.resolved = true;
-          state.inCombat = false;
-          const reward = isBoss ? 100 : 15;
-          state.player.gold += reward;
-          logMsg(`${enemy.enemyName} ha sido derrotado (+${reward} oro).`, "loot");
-          if (isBoss) {
-            finishGame(true);
-          }
-        } else {
-          const eDmg = Math.max(2, enemy.atk + Math.floor(Math.random() * 4) - 1);
-          state.player.hp = Math.max(0, state.player.hp - eDmg);
-          playAnim(dom.shell, "anim-hurt");
-          logMsg(`${enemy.enemyName} contraataca e inflige ${eDmg} de daño.`, "combat");
-          checkDeath();
-        }
-
-        render();
-      }
-
-      function drinkPotion() {
-        if (state.gameOver || state.player.potions <= 0 || state.player.hp >= state.player.maxHp) return;
-        state.player.potions -= 1;
-        state.player.hp = Math.min(state.player.maxHp, state.player.hp + 35);
-        logMsg("Bebes una poción y recuperas 35 HP.", "heal");
-        render();
-      }
-
-      function meditate() {
-        if (state.gameOver || state.inCombat || state.player.mp >= state.player.maxMp) return;
-        state.player.mp = Math.min(state.player.maxMp, state.player.mp + 15);
-        logMsg("Canalizas éter en la penumbra (+15 MP).", "magic");
-        if (Math.random() < 0.28) {
-          state.player.hp = Math.max(0, state.player.hp - 6);
-          playAnim(dom.shell, "anim-hurt");
-          logMsg("La cripta drena 6 HP de tu vitalidad.", "combat");
-          checkDeath();
-        }
-        render();
-      }
-
-      function checkDeath() {
-        if (state.player.hp <= 0) {
-          finishGame(false);
-        }
-      }
-
-      function finishGame(win) {
-        state.gameOver = true;
-        dom.modal.classList.add("active", win ? "victory" : "defeat");
-        dom.modal.classList.remove(win ? "defeat" : "victory");
-        dom.modalTitle.textContent = win ? "Cripta Conquistada" : "Has Sucumbido";
-        dom.modalDesc.textContent = win
-          ? `Venciste al Guardián de Ceniza con ${state.player.gold} de oro acumulado.`
-          : "Tu linterna se apaga en las profundidades de la cripta.";
-      }
-
-      function renderScene() {
-        const tile = currentTile();
-        const front = getFrontCoord(1);
-        const frontTile =
-          front.r >= 0 && front.r < SIZE && front.c >= 0 && front.c < SIZE
-            ? state.grid[front.r][front.c]
-            : null;
-
-        dom.facingBadge.textContent = DIRS[state.player.dir].name;
-        dom.roomTitle.textContent = `Cámara [${state.player.r + 1}, ${state.player.c + 1}]`;
-        dom.roomSub.textContent = state.inCombat
-          ? `En combate contra ${tile.enemyName}`
-          : tile.resolved
-            ? "Sala explorada"
-            : "Sala sin explorar";
-
-        dom.fpBackwall.className = "fp-backwall";
-        dom.fpSprite.className = "fp-sprite";
-        dom.fpHpBar.style.display = "none";
-
-        if (state.inCombat) {
-          dom.fpSprite.textContent = tile.type === TYPES.BOSS ? "💀" : "👻";
-          if (tile.type === TYPES.BOSS) dom.fpSprite.classList.add("boss-sprite");
-          dom.fpTag.textContent = `${tile.enemyName} (${tile.hp}/${tile.maxHp} HP)`;
-          dom.fpHpBar.style.display = "block";
-          dom.fpHpFill.style.width = `${(tile.hp / tile.maxHp) * 100}%`;
-          return;
-        }
-
-        if (tile.type === TYPES.CHEST && !tile.resolved) {
-          dom.fpSprite.textContent = "📦";
-          dom.fpTag.textContent = "Cofre sellado aquí";
-          return;
-        }
-
-        if (!frontTile || frontTile.type === TYPES.WALL) {
-          dom.fpBackwall.classList.add("blocked-wall");
-          dom.fpSprite.textContent = "🧱";
-          dom.fpTag.textContent = "Muro de piedra infranqueable";
-          return;
-        }
-
-        dom.fpBackwall.classList.add("open-path");
-        if (frontTile.seen && !frontTile.resolved && frontTile.type === TYPES.BOSS) {
-          dom.fpSprite.textContent = "💀";
-          dom.fpSprite.classList.add("boss-sprite");
-          dom.fpTag.textContent = "Presencia letal al frente";
-        } else if (frontTile.seen && !frontTile.resolved && frontTile.type === TYPES.ENEMY) {
-          dom.fpSprite.textContent = "👻";
-          dom.fpTag.textContent = "Silueta hostil al frente";
-        } else if (frontTile.seen && !frontTile.resolved && frontTile.type === TYPES.CHEST) {
-          dom.fpSprite.textContent = "📦";
-          dom.fpTag.textContent = "Cofre visible al frente";
-        } else {
-          dom.fpSprite.textContent = "🕯️";
-          dom.fpTag.textContent = "Pasillo oscuro adelante";
-        }
-      }
-
-      function renderMinimap() {
-        dom.minimap.innerHTML = "";
-        for (let r = 0; r < SIZE; r++) {
-          for (let c = 0; c < SIZE; c++) {
-            const cell = state.grid[r][c];
-            const div = document.createElement("div");
-            div.className = "mm-cell";
-            const isHere = state.player.r === r && state.player.c === c;
-            if (cell.seen) div.classList.add("seen");
-            if (r === SIZE - 1 && c === SIZE - 1) div.classList.add("boss-hint");
-            if (isHere) {
-              div.classList.add("here");
-              const arrows = ["↑", "→", "↓", "←"];
-              div.textContent = arrows[state.player.dir];
-            } else if (cell.type === TYPES.WALL && cell.seen) {
-              div.textContent = "■";
-            }
-            dom.minimap.appendChild(div);
-          }
-        }
-      }
-
-      function render() {
-        const { player, inCombat, gameOver } = state;
-        const tile = currentTile();
-
-        dom.hpText.textContent = `${player.hp} / ${player.maxHp}`;
-        dom.hpFill.style.width = `${(player.hp / player.maxHp) * 100}%`;
-
-        dom.mpText.textContent = `${player.mp} / ${player.maxMp}`;
-        dom.mpFill.style.width = `${(player.mp / player.maxMp) * 100}%`;
-
-        dom.atkText.textContent = player.atk;
-        dom.potionsText.textContent = player.potions;
-        dom.goldText.textContent = player.gold;
-
-        const canMove = !inCombat && !gameOver;
-        dom.btnTurnLeft.disabled = !canMove;
-        dom.btnTurnRight.disabled = !canMove;
-        dom.btnForward.disabled = !canMove;
-        dom.btnBack.disabled = !canMove;
+const root=document.getElementById('game');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x91c7e8); scene.fog=new THREE.Fog(0x91c7e8,75,230);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9efff,0x65704d,2));
+const sun=new THREE.DirectionalLight(0xfff1d1,2.2);sun.position.set(-45,80,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
+const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),mat(0x5b9652));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const roadMat=mat(0x303943),lineMat=mat(0xe6dfb6),sideMat=mat(0x9caa91);
+function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+for(let i=-3;i<=3;i++){
+ let p=i*34;
+ let r1=box(12,.12,260,roadMat,p,0.07,0),r2=box(260,.12,12,roadMat,0,.08,p);
+ for(let j=-8;j<=8;j++){box(.22,.025,4,lineMat,p,0.15,j*15);box(4,.025,.22,lineMat,j*15,.16,p)}
+}
+const buildingMats=[0xc7b9a5,0xb4c2c8,0xd2c6b3,0x9eaeb5,0xd8d0c4].map(c=>mat(c));
+const windowMat=new THREE.MeshStandardMaterial({color:0x34566a,metalness:.25,roughness:.35});
+for(let gx=-3;gx<=3;gx++)for(let gz=-3;gz<=3;gz++){
+ if(Math.abs(gx)%1===0 && Math.abs(gz)%1===0){
+  for(let sx of [-1,1])for(let sz of [-1,1]){
+   const x=gx*34+sx*12,z=gz*34+sz*12;
+   const w=8+Math.random()*5,d=8+Math.random()*5,h=7+Math.random()*25;
+   const b=box(w,h,d,buildingMats[Math.floor(Math.random()*buildingMats.length)],x,h/2,z);
+   // front windows
+   for(let yy=2.5;yy<h-1;yy+=3.2)for(let xx=-w/2+1.4;xx<w/2-1;xx+=2.5){
+    const win=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.4,.08),windowMat);win.position.set(x+xx,yy,z+d/2+.05);scene.add(win);
+   }
+  }
+ }
+}
+const trunk=mat(0x76502c),leaf=mat(0x287342);
+for(let i=0;i<100;i++){let x=(Math.random()-.5)*300,z=(Math.random()-.5)*300;if(Math.abs(x%34)<9||Math.abs(z%34)<9)continue;
+ let t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,2.4,7),trunk);t.position.set(x,1.2,z);t.castShadow=true;scene.add(t);
+ let l=new THREE.Mesh(new THREE.SphereGeometry(1.6,8,7),leaf);l.position.set(x,3,z);l.scale.set(1,1.2,1);l.castShadow=true;scene.add(l);
+}
+const player=new THREE.Group();scene.add(player);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.8,4,8),mat(0x2563eb));body.position.y=1.05;body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),mat(0xd7a47a));head.position.y=1.78;head.castShadow=true;player.add(head);
+player.position.set(0,0,8);
+const car=new THREE.Group();scene.add(car);
+const carBody=new THREE.Mesh(new THREE.BoxGeometry(2.2,.72,4.2),mat(0xc0392b));carBody.position.y=.72;carBody.castShadow=true;car.add(carBody);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.75,.75,2),mat(0x9bc6d8,.4));cabin.position.set(0,1.35,-.15);cabin.castShadow=true;car.add(cabin);
+const wheelMat=mat(0x17191c);for(let x of [-1.08,1.08])for(let z of [-1.35,1.35]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,14),wheelMat);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);car.add(w)}
+car.position.set(7,0,8);
+let inCar=false, yaw=0, camYaw=0, camPitch=.18, speed=0, health=100,energy=100,cash=250;
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')toggleCar();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let locked=false;renderer.domElement.addEventListener('click',()=>{if(matchMedia('(hover:hover) and (pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(locked){camYaw-=e.movementX*.0025;camPitch=Math.max(-.25,Math.min(.7,camPitch+e.movementY*.0018));}});
+let joy={x:0,y:0},touchRun=false;
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');let active=false;
+function joyMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=39;if(l>max){dx=dx/l*max;dy=dy/l*max}joy.x=dx/max;joy.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
+stick.addEventListener('pointerdown',e=>{active=true;stick.setPointerCapture(e.pointerId);joyMove(e)});
+stick.addEventListener('pointermove',e=>{if(active)joyMove(e)});
+function resetJoy(){active=false;joy.x=joy.y=0;nub.style.transform='translate(0,0)'}
+stick.addEventListener('pointerup',resetJoy);stick.addEventListener('pointercancel',resetJoy);
+document.getElementById('run').addEventListener('pointerdown',()=>touchRun=true);document.getElementById('run').addEventListener('pointerup',()=>touchRun=false);document.getElementById('run').addEventListener('pointercancel',()=>touchRun=false);
+document.getElementById('drive').addEventListener('click',toggleCar);
+function toggleCar(){if(!inCar&&player.position.distanceTo(car.position)<5){inCar=true;document.getElementById('status').textContent='Conduciendo';say('¡Subiste al vehículo!')}else if(inCar){inCar=false;player.position.copy(car.position).add(new THREE.Vector3(3,0,0));document.getElementById('status').textContent='Explorá la ciudad';say('Bajaste del vehículo')}else say('Acercate al auto para entrar')}
+let msgTimer;function say(t){const m=document.getElementById('message');m.textContent=t;clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.textContent='',1800)}
+const clock=new THREE.Clock();
+function update(dt){
+ const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
+ const side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+ const running=keys.shift||touchRun;
+ if(inCar){
+  speed+=(forward*25*dt);speed*=Math.pow(.985,dt*60);speed=THREE.MathUtils.clamp(speed,-12,32);
+  car.rotation.y-=side*dt*1.7*(Math.abs(speed)/12+.2);
+  car.position.x+=Math.sin(car.rotation.y)*speed*dt;car.position.z+=Math.cos(car.rotation.y)*speed*dt;
+  car.position.x=THREE.MathUtils.clamp(car.position.x,-185,185);car.position.z=THREE.MathUtils.clamp(car.position.z,-185,185);
+  player.position.copy(car.position);
+ }else{
+  const move=new THREE.Vector3(side,0,-forward);if(move.lengthSq()>1)move.normalize();
+  move.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+  const v=running?10:5.5;player.position.addScaledVector(move,v*dt);
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-190,190);player.position.z=THREE.MathUtils.clamp(player.position.z,-190,190);
+  if(move.lengthSq()>.01)player.rotation.y=Math.atan2(move.x,move.z);
+  energy=THREE.MathUtils.clamp(energy+(running?-18:8)*dt,0,100);
+ }
+ const target=inCar?car.position:player.position;
+ const angle=inCar?car.rotation.y:yaw+camYaw;
+ const dist=inCar?10:7;
+ const desired=new THREE.Vector3(target.x-Math.sin(angle)*dist,target.y+(inCar?4.5:3.1)+camPitch*3,target.z-Math.cos(angle)*dist);
+ camera.position.lerp(desired,1-Math.exp(-6*dt));camera.lookAt(target.x,target.y+(inCar?1.1:1.35),target.z);
+ document.getElementById('energy').style.width=energy+'%';document.getElementById('energyN').textContent=Math.round(energy);
+}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+say('Bienvenido a Ciudad Libre');
+</script>
+</body>
+</html>
