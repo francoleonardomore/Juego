@@ -3,53 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cripta de Ceniza — Dungeon Crawler</title>
+  <title>Cripta de Ceniza — Primera Persona</title>
   <style>
     /* ==========================================================================
-       1. VARIABLES Y SISTEMA DE DISEÑO (DARK FANTASY)
+       1. VARIABLES Y ESTÉTICA DARK FANTASY
        ========================================================================== */
     :root {
-      /* Paleta Base */
-      --bg-void: #0b0a0e;
-      --bg-stone: #14131a;
-      --bg-panel: #1b1924;
-      --bg-tile-hidden: #111017;
-      --bg-tile-revealed: #221f2e;
-      --bg-tile-current: #2d283e;
+      --bg-void: #08070b;
+      --bg-stone: #131119;
+      --bg-panel: #1a1723;
+      --bg-elevated: #242030;
 
-      /* Bordes y Metales */
-      --border-stone: #332f42;
-      --border-steel: #544e68;
-      --border-gold: #b88a44;
+      --border-stone: #322d42;
+      --border-steel: #544d6b;
+      --border-gold: #c29248;
 
-      /* Tipografía */
       --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
       --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --font-mono: "Cascadia Code", "Fira Code", Consolas, monospace;
 
-      /* Colores Semánticos */
-      --text-primary: #e8e4f0;
-      --text-muted: #968fa6;
-      --color-hp: #c93b3b;
-      --color-hp-bg: #3b1316;
-      --color-mp: #3b7dd8;
-      --color-mp-bg: #132542;
-      --color-gold: #e0a952;
-      --color-poison: #48a868;
-      --color-danger: #ff5252;
+      --text-primary: #ece7f5;
+      --text-muted: #9890aa;
+      --color-hp: #cf3c3c;
+      --color-mp: #3c7ee0;
+      --color-gold: #e6b057;
+      --color-heal: #4cb06d;
 
-      /* Espaciado y Sombras */
       --radius-sm: 4px;
       --radius-md: 8px;
-      --shadow-inset: inset 0 2px 8px rgba(0, 0, 0, 0.75);
-      --shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      --glow-gold: 0 0 12px rgba(224, 169, 82, 0.35);
-      --glow-danger: 0 0 14px rgba(201, 59, 59, 0.45);
+      --shadow-panel: 0 10px 28px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --shadow-inset: inset 0 2px 10px rgba(0, 0, 0, 0.85);
+      --glow-gold: 0 0 14px rgba(230, 176, 87, 0.35);
+      --glow-danger: 0 0 16px rgba(207, 60, 60, 0.5);
     }
 
-    /* ==========================================================================
-       2. RESET Y ESTRUCTURA GLOBAL
-       ========================================================================== */
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -58,42 +45,38 @@
 
     body {
       background-color: var(--bg-void);
-      background-image:
-        radial-gradient(circle at 50% 0%, #1e1a2b 0%, transparent 60%),
-        repeating-linear-gradient(45deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 2px, transparent 2px, transparent 6px);
+      background-image: radial-gradient(circle at 50% 0%, #1d182b 0%, transparent 65%);
       color: var(--text-primary);
       font-family: var(--font-ui);
       min-height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 1rem;
-      line-height: 1.4;
+      padding: 0.9rem;
     }
 
     .game-shell {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1160px;
       display: grid;
       grid-template-rows: auto 1fr auto;
-      grid-template-columns: 1fr 340px;
+      grid-template-columns: 1fr 350px;
       grid-template-areas:
         "hud hud"
         "viewport sidebar"
         "footer footer";
-      gap: 1rem;
+      gap: 0.95rem;
     }
 
     /* ==========================================================================
-       3. HUD / PANEL DE ESTADO SUPERIOR (<header>)
+       2. HUD SUPERIOR (<header>)
        ========================================================================== */
     .hud {
       grid-area: hud;
       background: var(--bg-panel);
       border: 1px solid var(--border-stone);
-      outline: 1px solid #000;
       border-radius: var(--radius-md);
-      padding: 0.85rem 1.25rem;
+      padding: 0.8rem 1.2rem;
       box-shadow: var(--shadow-panel);
       display: flex;
       flex-wrap: wrap;
@@ -110,51 +93,49 @@
 
     .brand h1 {
       font-family: var(--font-display);
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--color-gold);
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
     }
 
-    .floor-badge {
+    .compass-badge {
       background: var(--bg-stone);
       border: 1px solid var(--border-gold);
       color: var(--color-gold);
       font-family: var(--font-mono);
       font-size: 0.78rem;
-      padding: 0.2rem 0.55rem;
+      padding: 0.22rem 0.6rem;
       border-radius: var(--radius-sm);
     }
 
     .vitals-group {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 1.25rem;
+      gap: 1.15rem;
       flex: 1;
       justify-content: center;
     }
 
-    .bar-wrapper {
-      min-width: 160px;
+    .bar-box {
       flex: 1;
-      max-width: 220px;
+      min-width: 155px;
+      max-width: 215px;
     }
 
     .bar-label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin-bottom: 0.25rem;
       color: var(--text-muted);
+      margin-bottom: 0.25rem;
+      font-weight: 600;
     }
 
     .bar-track {
-      height: 12px;
+      height: 11px;
       background: var(--bg-void);
       border: 1px solid var(--border-steel);
       border-radius: 3px;
@@ -165,205 +146,322 @@
     .bar-fill {
       height: 100%;
       width: 100%;
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.3s ease;
     }
 
-    .bar-fill.hp {
-      background: linear-gradient(90deg, #8a1c1c, var(--color-hp));
-    }
-
-    .bar-fill.mp {
-      background: linear-gradient(90deg, #1d4685, var(--color-mp));
-    }
+    .bar-fill.hp { background: linear-gradient(90deg, #871a1a, var(--color-hp)); }
+    .bar-fill.mp { background: linear-gradient(90deg, #1a4482, var(--color-mp)); }
 
     .stats-strip {
       display: flex;
-      gap: 0.85rem;
+      gap: 0.65rem;
       font-family: var(--font-mono);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     .stat-pill {
       background: var(--bg-stone);
       border: 1px solid var(--border-stone);
-      padding: 0.35rem 0.65rem;
+      padding: 0.32rem 0.6rem;
       border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
     }
 
     /* ==========================================================================
-       4. VIEWPORT DE LA MAZMORRA (<main>)
+       3. VIEWPORT EN PRIMERA PERSONA (<main>)
        ========================================================================== */
     .viewport {
       grid-area: viewport;
       background: var(--bg-stone);
       border: 1px solid var(--border-stone);
       border-radius: var(--radius-md);
-      padding: 1.25rem;
+      padding: 1rem;
       box-shadow: var(--shadow-panel);
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      gap: 0.85rem;
       position: relative;
       overflow: hidden;
     }
 
-    .viewport-header {
+    .scene-frame {
+      position: relative;
       width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--border-stone);
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .dungeon-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(56px, 84px));
-      grid-template-rows: repeat(5, minmax(56px, 84px));
-      gap: 0.55rem;
-      padding: 0.75rem;
-      background: var(--bg-void);
+      height: 390px;
+      background: #07060a;
       border: 2px solid var(--border-steel);
       border-radius: var(--radius-md);
+      overflow: hidden;
+      perspective: 750px;
       box-shadow: var(--shadow-inset);
     }
 
-    .tile {
+    /* Escenario geométrico en primera persona */
+    .fp-world {
       position: relative;
-      background: var(--bg-tile-hidden);
-      border: 1px solid #22202c;
-      border-radius: var(--radius-sm);
-      color: var(--text-primary);
-      font-size: 1.65rem;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
+    .fp-ceiling {
+      position: absolute;
+      inset: 0 0 50% 0;
+      background: linear-gradient(180deg, #07060a 0%, #161320 100%);
+      clip-path: polygon(0% 0%, 100% 0%, 76% 100%, 24% 100%);
+    }
+
+    .fp-floor {
+      position: absolute;
+      inset: 50% 0 0 0;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.035) 0px,
+          rgba(255, 255, 255, 0.035) 1px,
+          transparent 1px,
+          transparent 26px
+        ),
+        linear-gradient(180deg, #1b1726 0%, #0b0910 100%);
+      clip-path: polygon(24% 0%, 76% 0%, 100% 100%, 0% 100%);
+    }
+
+    .fp-wall-left,
+    .fp-wall-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 24%;
+      background: linear-gradient(180deg, #211c2e 0%, #120f1a 100%);
+      border-bottom: 4px solid #09070d;
+    }
+
+    .fp-wall-left {
+      left: 0;
+      clip-path: polygon(0% 0%, 100% 24%, 100% 76%, 0% 100%);
+      border-right: 1px solid var(--border-stone);
+    }
+
+    .fp-wall-right {
+      right: 0;
+      clip-path: polygon(0% 24%, 100% 0%, 100% 100%, 0% 76%);
+      border-left: 1px solid var(--border-stone);
+    }
+
+    /* Muro frontal (presente si está bloqueado o al fondo del pasillo) */
+    .fp-backwall {
+      position: absolute;
+      left: 24%;
+      right: 24%;
+      top: 24%;
+      bottom: 24%;
+      background: radial-gradient(circle at 50% 45%, #272238 0%, #120f1a 85%);
+      border: 2px solid var(--border-stone);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      cursor: not-allowed;
-      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.25s ease, box-shadow 0.2s ease;
-      user-select: none;
+      transition: all 0.25s ease;
     }
 
-    .tile.revealed {
-      background: var(--bg-tile-revealed);
-      border-color: var(--border-stone);
-      animation: revealTile 0.35s ease-out;
+    .fp-backwall.open-path {
+      left: 34%;
+      right: 34%;
+      top: 31%;
+      bottom: 31%;
+      background: radial-gradient(circle at 50% 50%, #15121f 0%, #060508 90%);
+      border-color: #252133;
     }
 
-    .tile.reachable {
-      cursor: pointer;
-      border-color: var(--border-gold);
-      box-shadow: inset 0 0 10px rgba(224, 169, 82, 0.15);
+    .fp-backwall.blocked-wall {
+      left: 14%;
+      right: 14%;
+      top: 12%;
+      bottom: 12%;
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.28) 0 42px, transparent 42px 44px),
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0 34px, transparent 34px 36px),
+        radial-gradient(circle at 50% 40%, #2c263e 0%, #14111d 85%);
+      border: 3px solid var(--border-steel);
     }
 
-    .tile.reachable:hover {
-      transform: translateY(-2px);
-      background: #2b263b;
-      box-shadow: var(--glow-gold);
-    }
-
-    .tile.reachable:focus-visible {
-      outline: 2px solid var(--color-gold);
-      outline-offset: 2px;
-    }
-
-    .tile.current {
-      background: var(--bg-tile-current);
-      border: 2px solid var(--color-gold);
-      box-shadow: var(--glow-gold);
-      cursor: default;
-    }
-
-    .tile.enemy-tile.revealed {
-      border-color: var(--color-hp);
-      box-shadow: inset 0 0 12px rgba(201, 59, 59, 0.25);
-    }
-
-    .tile-sub {
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .legend {
+    /* Entidad u objeto en el centro de la vista */
+    .fp-entity {
+      position: relative;
+      z-index: 3;
       display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-top: 1rem;
-      font-size: 0.78rem;
-      color: var(--text-muted);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      animation: idleFloat 2.6s ease-in-out infinite;
+    }
+
+    .fp-sprite {
+      font-size: 4.5rem;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.9));
+      line-height: 1;
+    }
+
+    .fp-sprite.boss-sprite {
+      font-size: 5.4rem;
+      filter: drop-shadow(0 0 22px rgba(207, 60, 60, 0.55));
+    }
+
+    .fp-tag {
+      margin-top: 0.55rem;
+      background: rgba(12, 10, 17, 0.88);
+      border: 1px solid var(--border-steel);
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    .fp-hp-mini {
+      margin-top: 0.35rem;
+      width: 140px;
+      height: 7px;
+      background: #290e11;
+      border: 1px solid var(--color-hp);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .fp-hp-mini-fill {
+      height: 100%;
+      background: var(--color-hp);
+      transition: width 0.25s ease;
+    }
+
+    /* Superposición HUD dentro de la vista 1ra persona */
+    .fp-overlay-top {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.65rem;
+      right: 0.65rem;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .fp-location-box {
+      background: rgba(14, 12, 20, 0.85);
+      border: 1px solid var(--border-stone);
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+    }
+
+    .fp-location-box strong {
+      display: block;
+      color: var(--color-gold);
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+    }
+
+    /* Minimapa táctico 5x5 */
+    .minimap {
+      background: rgba(10, 9, 15, 0.88);
+      border: 1px solid var(--border-steel);
+      border-radius: var(--radius-sm);
+      padding: 0.35rem;
+      display: grid;
+      grid-template-columns: repeat(5, 14px);
+      grid-template-rows: repeat(5, 14px);
+      gap: 2px;
+    }
+
+    .mm-cell {
+      width: 14px;
+      height: 14px;
+      background: #14121c;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.55rem;
+    }
+
+    .mm-cell.seen { background: #262234; }
+    .mm-cell.boss-hint { border: 1px solid rgba(207, 60, 60, 0.65); }
+    .mm-cell.here {
+      background: var(--color-gold);
+      color: #08070b;
+      font-weight: 700;
+    }
+
+    /* Controles de navegación en 1ra persona */
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
     }
 
     /* ==========================================================================
-       5. PANEL LATERAL: ACCIONES Y REGISTRO (<aside>)
+       4. PANEL LATERAL: ACCIONES Y CRÓNICA (<aside>)
        ========================================================================== */
     .sidebar {
       grid-area: sidebar;
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 0.95rem;
     }
 
     .panel-card {
       background: var(--bg-panel);
       border: 1px solid var(--border-stone);
       border-radius: var(--radius-md);
-      padding: 1rem;
+      padding: 0.95rem;
       box-shadow: var(--shadow-panel);
     }
 
     .panel-title {
       font-family: var(--font-display);
-      font-size: 0.95rem;
-      letter-spacing: 0.06em;
+      font-size: 0.92rem;
       text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--color-gold);
-      margin-bottom: 0.75rem;
-      padding-bottom: 0.4rem;
+      margin-bottom: 0.7rem;
+      padding-bottom: 0.35rem;
       border-bottom: 1px solid var(--border-stone);
     }
 
     .actions-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.55rem;
+      gap: 0.5rem;
     }
 
     .btn {
-      background: linear-gradient(180deg, #292536 0%, #1c1926 100%);
+      background: linear-gradient(180deg, #2b2738 0%, #1c1926 100%);
       border: 1px solid var(--border-steel);
       color: var(--text-primary);
       font-family: var(--font-ui);
       font-size: 0.82rem;
       font-weight: 600;
-      padding: 0.65rem 0.5rem;
+      padding: 0.6rem 0.5rem;
       border-radius: var(--radius-sm);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.2rem;
-      transition: all 0.15s ease;
+      gap: 0.18rem;
+      transition: transform 0.12s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    .btn span.cost {
+    .btn small {
       font-family: var(--font-mono);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--text-muted);
       font-weight: 400;
     }
 
     .btn:hover:not(:disabled) {
       border-color: var(--color-gold);
-      background: linear-gradient(180deg, #342f45 0%, #231f30 100%);
       transform: translateY(-1px);
     }
 
@@ -377,108 +475,87 @@
     }
 
     .btn:disabled {
-      opacity: 0.42;
+      opacity: 0.4;
       cursor: not-allowed;
     }
 
-    .btn-attack:not(:disabled) {
+    .btn-combat:not(:disabled) {
       border-color: var(--color-hp);
     }
 
-    .btn-attack:hover:not(:disabled) {
+    .btn-combat:hover:not(:disabled) {
       box-shadow: var(--glow-danger);
     }
 
-    .btn-full {
+    .btn-span2 {
       grid-column: span 2;
     }
 
-    /* Registro de eventos (Log) */
     .log-panel {
       flex: 1;
       display: flex;
       flex-direction: column;
-      min-height: 210px;
     }
 
     .log-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
-      max-height: 240px;
+      gap: 0.4rem;
+      max-height: 235px;
       overflow-y: auto;
-      padding-right: 0.25rem;
-      font-size: 0.82rem;
-    }
-
-    .log-list::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    .log-list::-webkit-scrollbar-thumb {
-      background: var(--border-steel);
-      border-radius: 3px;
+      font-size: 0.8rem;
     }
 
     .log-entry {
-      padding: 0.4rem 0.55rem;
+      padding: 0.38rem 0.55rem;
       background: var(--bg-stone);
       border-left: 3px solid var(--border-steel);
       border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      animation: slideInLog 0.2s ease-out;
+      animation: fadeSlide 0.2s ease-out;
     }
 
     .log-entry.combat { border-left-color: var(--color-hp); }
     .log-entry.loot { border-left-color: var(--color-gold); }
     .log-entry.magic { border-left-color: var(--color-mp); }
-    .log-entry.heal { border-left-color: var(--color-poison); }
+    .log-entry.heal { border-left-color: var(--color-heal); }
 
     /* ==========================================================================
-       6. OVERLAY DE FIN DE PARTIDA Y FOOTER
+       5. MODAL DE FIN DE PARTIDA Y FOOTER
        ========================================================================== */
-    .modal-overlay {
+    .end-modal {
       position: absolute;
       inset: 0;
-      background: rgba(11, 10, 14, 0.9);
+      z-index: 20;
+      background: rgba(8, 7, 11, 0.92);
       backdrop-filter: blur(4px);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 2rem;
-      z-index: 10;
-      animation: fadeIn 0.35s ease;
+      padding: 1.5rem;
     }
 
-    .modal-overlay.active {
+    .end-modal.active {
       display: flex;
     }
 
-    .modal-overlay h2 {
+    .end-modal h2 {
       font-family: var(--font-display);
-      font-size: 2rem;
+      font-size: 1.9rem;
       margin-bottom: 0.5rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
     }
 
-    .modal-overlay.victory h2 { color: var(--color-gold); }
-    .modal-overlay.defeat h2 { color: var(--color-hp); }
+    .end-modal.victory h2 { color: var(--color-gold); }
+    .end-modal.defeat h2 { color: var(--color-hp); }
 
-    .modal-overlay p {
+    .end-modal p {
       color: var(--text-muted);
-      max-width: 380px;
-      margin-bottom: 1.5rem;
-      font-size: 0.95rem;
-    }
-
-    .btn-restart {
-      padding: 0.75rem 1.75rem;
-      font-size: 0.95rem;
-      border-color: var(--color-gold);
-      color: var(--color-gold);
+      max-width: 360px;
+      margin-bottom: 1.25rem;
+      font-size: 0.92rem;
     }
 
     footer {
@@ -486,46 +563,49 @@
       text-align: center;
       font-size: 0.78rem;
       color: var(--text-muted);
-      padding-top: 0.25rem;
     }
 
     /* ==========================================================================
-       7. ANIMACIONES (@keyframes)
+       6. ANIMACIONES CSS (@keyframes)
        ========================================================================== */
-    @keyframes revealTile {
-      from { opacity: 0.3; transform: scale(0.92); }
-      to { opacity: 1; transform: scale(1); }
+    @keyframes idleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
     }
 
-    @keyframes slideInLog {
-      from { opacity: 0; transform: translateX(-6px); }
+    @keyframes stepForward {
+      0% { transform: scale(0.94) translateY(6px); opacity: 0.7; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateX(-5px); }
       to { opacity: 1; transform: translateX(0); }
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    .anim-step {
+      animation: stepForward 0.24s ease-out;
     }
 
-    @keyframes damageShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
-    }
-
-    .shake {
-      animation: damageShake 0.35s ease;
+    .anim-hurt {
+      animation: hitShake 0.35s ease;
+      filter: sepia(0.55) hue-rotate(-35deg) saturate(1.8);
     }
 
     /* ==========================================================================
-       8. RESPONSIVE DESIGN
+       7. RESPONSIVE
        ========================================================================== */
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .game-shell {
         grid-template-columns: 1fr;
-        grid-template-rows: auto auto auto auto;
         grid-template-areas:
           "hud"
           "viewport"
@@ -533,115 +613,134 @@
           "footer";
       }
 
-      .dungeon-grid {
-        grid-template-columns: repeat(5, minmax(48px, 64px));
-        grid-template-rows: repeat(5, minmax(48px, 64px));
-        gap: 0.4rem;
+      .scene-frame {
+        height: 310px;
+      }
+
+      .nav-bar {
+        grid-template-columns: repeat(2, 1fr);
       }
     }
   </style>
 </head>
 <body>
   <div class="game-shell" id="game-shell">
-    <!-- HUD SUPERIOR -->
-    <header class="hud" aria-label="Estado del personaje">
+    <!-- HUD -->
+    <header class="hud" aria-label="Estado del explorador">
       <div class="brand">
         <h1>Cripta de Ceniza</h1>
-        <span class="floor-badge" id="floor-indicator">Nivel 1</span>
+        <span class="compass-badge" id="facing-badge">NORTE</span>
       </div>
 
       <div class="vitals-group">
-        <div class="bar-wrapper">
+        <div class="bar-box">
           <div class="bar-label">
             <span>Salud (HP)</span>
             <span id="hp-text">100 / 100</span>
           </div>
-          <div class="bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="hp-bar-role">
+          <div class="bar-track">
             <div class="bar-fill hp" id="hp-fill"></div>
           </div>
         </div>
 
-        <div class="bar-wrapper">
+        <div class="bar-box">
           <div class="bar-label">
             <span>Éter (MP)</span>
             <span id="mp-text">50 / 50</span>
           </div>
-          <div class="bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="50" id="mp-bar-role">
+          <div class="bar-track">
             <div class="bar-fill mp" id="mp-fill"></div>
           </div>
         </div>
       </div>
 
       <div class="stats-strip">
-        <div class="stat-pill" title="Poder de Ataque">⚔️ <span id="atk-text">14</span></div>
-        <div class="stat-pill" title="Pociones de Sangre">🧪 <span id="potions-text">2</span></div>
-        <div class="stat-pill" title="Fragmentos de Ceniza (Oro)">🪙 <span id="gold-text">0</span></div>
+        <div class="stat-pill" title="Ataque">⚔️ <span id="atk-text">15</span></div>
+        <div class="stat-pill" title="Pociones">🧪 <span id="potions-text">2</span></div>
+        <div class="stat-pill" title="Oro de Ceniza">🪙 <span id="gold-text">0</span></div>
       </div>
     </header>
 
-    <!-- ESCENARIO PRINCIPAL -->
-    <main class="viewport" aria-label="Mapa de la mazmorra">
-      <div class="viewport-header">
-        <span id="room-status">Posición: Entrada de la Cripta</span>
-        <span>Objetivo: Halla y derrota al Guardián (💀)</span>
+    <!-- VISTA EN PRIMERA PERSONA -->
+    <main class="viewport" aria-label="Vista en primera persona">
+      <div class="scene-frame">
+        <div class="fp-world" id="fp-world">
+          <div class="fp-ceiling"></div>
+          <div class="fp-floor"></div>
+          <div class="fp-wall-left"></div>
+          <div class="fp-wall-right"></div>
+
+          <div class="fp-backwall" id="fp-backwall">
+            <div class="fp-entity" id="fp-entity">
+              <div class="fp-sprite" id="fp-sprite">🕯️</div>
+              <div class="fp-tag" id="fp-tag">Pasillo silencioso</div>
+              <div class="fp-hp-mini" id="fp-hp-bar" style="display: none;">
+                <div class="fp-hp-mini-fill" id="fp-hp-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fp-overlay-top">
+          <div class="fp-location-box">
+            <strong id="room-title">Cámara [1, 1]</strong>
+            <span id="room-sub">Despejada</span>
+          </div>
+          <div class="minimap" id="minimap" aria-label="Minimapa de la cripta"></div>
+        </div>
+
+        <div class="end-modal" id="end-modal" role="dialog" aria-modal="true">
+          <h2 id="modal-title">Fin</h2>
+          <p id="modal-desc"></p>
+          <button type="button" class="btn" id="btn-restart">Reiniciar Expedición</button>
+        </div>
       </div>
 
-      <section class="dungeon-grid" id="dungeon-grid" aria-label="Cuadrícula de exploración 5 por 5">
-        <!-- Celdas generadas dinámicamente -->
-      </section>
-
-      <div class="legend">
-        <span>🧙 Tú</span>
-        <span>⚔️ Espectro</span>
-        <span>💀 Guardián</span>
-        <span>📦 Reliquia</span>
-        <span>🕸️ Trampa</span>
-      </div>
-
-      <!-- OVERLAY DE VICTORIA / DERROTA -->
-      <div class="modal-overlay" id="end-modal" role="dialog" aria-modal="true">
-        <h2 id="modal-title">Fin de la Expedición</h2>
-        <p id="modal-desc">La oscuridad reclama otro cuerpo.</p>
-        <button type="button" class="btn btn-restart" id="btn-restart">Descender de nuevo</button>
-      </div>
+      <!-- CONTROLES DE MOVIMIENTO EN 1RA PERSONA -->
+      <nav class="nav-bar" aria-label="Controles de exploración">
+        <button type="button" class="btn" id="btn-turn-left">↺ Girar Izq. <small>[Q / ←]</small></button>
+        <button type="button" class="btn" id="btn-forward">▲ Avanzar <small>[W / ↑]</small></button>
+        <button type="button" class="btn" id="btn-turn-right">↻ Girar Der. <small>[E / →]</small></button>
+        <button type="button" class="btn" id="btn-back">▼ Retroceder <small>[S / ↓]</small></button>
+      </nav>
     </main>
 
-    <!-- PANEL DE ACCIONES Y LOG -->
+    <!-- ACCIONES Y REGISTRO -->
     <aside class="sidebar">
-      <section class="panel-card" aria-label="Acciones tácticas">
+      <section class="panel-card" aria-label="Acciones del jugador">
         <h2 class="panel-title">Acciones</h2>
         <div class="actions-grid">
-          <button type="button" class="btn btn-attack" id="btn-attack" disabled>
-            ⚔️ Golpe Férreo
-            <span class="cost">Gratis (En combate)</span>
+          <button type="button" class="btn btn-combat" id="btn-attack" disabled>
+            ⚔️ Tajo de Acero
+            <small>En combate</small>
           </button>
-          <button type="button" class="btn btn-attack" id="btn-skill" disabled>
-            🔥 Llama Etérea
-            <span class="cost">15 MP (Daño x2)</span>
+          <button type="button" class="btn btn-combat" id="btn-skill" disabled>
+            🔥 Rayo Etéreo
+            <small>15 MP · Daño alto</small>
+          </button>
+          <button type="button" class="btn" id="btn-interact" disabled>
+            ✋ Investigar / Abrir
+            <small>En la sala actual</small>
           </button>
           <button type="button" class="btn" id="btn-potion">
             🧪 Beber Poción
-            <span class="cost">+35 HP (1 Poción)</span>
+            <small>+35 HP</small>
           </button>
-          <button type="button" class="btn" id="btn-rest">
-            🕯️ Meditar
-            <span class="cost">+15 MP (Riesgo)</span>
-          </button>
-          <button type="button" class="btn btn-full" id="btn-scan">
-            👁️ Sentir Presencias
-            <span class="cost">10 MP (Revela adyacentes)</span>
+          <button type="button" class="btn btn-span2" id="btn-meditate">
+            🕯️ Meditar en la Penumbra
+            <small>+15 MP (posible frío espectral)</small>
           </button>
         </div>
       </section>
 
-      <section class="panel-card log-panel" aria-label="Registro de eventos">
-        <h2 class="panel-title">Crónica de la Cripta</h2>
+      <section class="panel-card log-panel" aria-label="Crónica de eventos">
+        <h2 class="panel-title">Crónica</h2>
         <ul class="log-list" id="log-list" aria-live="polite"></ul>
       </section>
     </aside>
 
     <footer>
-      Haz clic en una casilla adyacente iluminada (o usa las flechas del teclado) para avanzar por la cripta.
+      Usa W/A/S/D o las flechas para girar y desplazarte en primera persona · Derrota al Guardián (💀) en [5, 5].
     </footer>
   </div>
 
@@ -649,13 +748,18 @@
     (() => {
       "use strict";
 
-      /* ======================================================================
-         1. CONFIGURACIÓN Y ESTADO DEL JUEGO
-         ====================================================================== */
-      const GRID_SIZE = 5;
+      const SIZE = 5;
+      // 0: Norte (-r), 1: Este (+c), 2: Sur (+r), 3: Oeste (-c)
+      const DIRS = [
+        { name: "NORTE", dr: -1, dc: 0 },
+        { name: "ESTE",  dr: 0,  dc: 1 },
+        { name: "SUR",   dr: 1,  dc: 0 },
+        { name: "OESTE", dr: 0,  dc: -1 }
+      ];
 
-      const TILE_TYPES = {
+      const TYPES = {
         EMPTY: "empty",
+        WALL: "wall",
         ENEMY: "enemy",
         BOSS: "boss",
         CHEST: "chest",
@@ -664,67 +768,74 @@
 
       let state = {};
 
-      function createInitialState() {
-        const grid = [];
-        for (let r = 0; r < GRID_SIZE; r++) {
-          const row = [];
-          for (let c = 0; c < GRID_SIZE; c++) {
-            row.push({
-              r,
-              c,
-              type: TILE_TYPES.EMPTY,
-              revealed: false,
-              cleared: false,
-              enemyHp: 0,
-              enemyMaxHp: 0,
-              enemyAtk: 0,
-              enemyName: ""
-            });
+      function createWorld() {
+        const grid = Array.from({ length: SIZE }, (_, r) =>
+          Array.from({ length: SIZE }, (_, c) => ({
+            r,
+            c,
+            type: TYPES.EMPTY,
+            seen: false,
+            resolved: false,
+            enemyName: "",
+            hp: 0,
+            maxHp: 0,
+            atk: 0
+          }))
+        );
+
+        grid[0][0].seen = true;
+        grid[0][0].resolved = true;
+
+        const boss = grid[SIZE - 1][SIZE - 1];
+        boss.type = TYPES.BOSS;
+        boss.enemyName = "Guardián de Ceniza";
+        boss.maxHp = 58;
+        boss.hp = 58;
+        boss.atk = 14;
+
+        // Celdas bloqueadas con muro de piedra para crear pasillos
+        const fixedWalls = [
+          { r: 1, c: 1 },
+          { r: 2, c: 3 },
+          { r: 3, c: 1 }
+        ];
+        fixedWalls.forEach(({ r, c }) => {
+          grid[r][c].type = TYPES.WALL;
+          grid[r][c].resolved = true;
+        });
+
+        const candidates = [];
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const isStart = r === 0 && c === 0;
+            const isBoss = r === SIZE - 1 && c === SIZE - 1;
+            const isWall = grid[r][c].type === TYPES.WALL;
+            if (!isStart && !isBoss && !isWall) {
+              candidates.push({ r, c });
+            }
           }
-          grid.push(row);
         }
 
-        // Posición inicial del jugador (0,0) y del Jefe (4,4)
-        grid[0][0].revealed = true;
-        grid[0][0].cleared = true;
+        for (let i = candidates.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+        }
 
-        const bossTile = grid[GRID_SIZE - 1][GRID_SIZE - 1];
-        bossTile.type = TILE_TYPES.BOSS;
-        bossTile.enemyName = "Guardián de Ceniza";
-        bossTile.enemyMaxHp = 55;
-        bossTile.enemyHp = 55;
-        bossTile.enemyAtk = 14;
-
-        // Poblar el resto del tablero de forma equilibrada
-        const pool = [
-          TILE_TYPES.ENEMY, TILE_TYPES.ENEMY, TILE_TYPES.ENEMY, TILE_TYPES.ENEMY, TILE_TYPES.ENEMY,
-          TILE_TYPES.CHEST, TILE_TYPES.CHEST, TILE_TYPES.CHEST, TILE_TYPES.CHEST,
-          TILE_TYPES.TRAP, TILE_TYPES.TRAP, TILE_TYPES.TRAP
+        const encounterPool = [
+          TYPES.ENEMY, TYPES.ENEMY, TYPES.ENEMY, TYPES.ENEMY,
+          TYPES.CHEST, TYPES.CHEST, TYPES.CHEST, TYPES.CHEST,
+          TYPES.TRAP, TYPES.TRAP, TYPES.TRAP
         ];
 
-        const coords = [];
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            if ((r === 0 && c === 0) || (r === GRID_SIZE - 1 && c === GRID_SIZE - 1)) continue;
-            coords.push({ r, c });
-          }
-        }
-
-        // Mezcla Fisher-Yates
-        for (let i = coords.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [coords[i], coords[j]] = [coords[j], coords[i]];
-        }
-
-        pool.forEach((type, idx) => {
-          const { r, c } = coords[idx];
+        encounterPool.forEach((type, idx) => {
+          const { r, c } = candidates[idx];
           const tile = grid[r][c];
           tile.type = type;
-          if (type === TILE_TYPES.ENEMY) {
-            tile.enemyName = "Espectro Errante";
-            tile.enemyMaxHp = 28;
-            tile.enemyHp = 28;
-            tile.enemyAtk = 9;
+          if (type === TYPES.ENEMY) {
+            tile.enemyName = "Espectro de Ceniza";
+            tile.maxHp = 28;
+            tile.hp = 28;
+            tile.atk = 9;
           }
         });
 
@@ -732,11 +843,12 @@
           player: {
             r: 0,
             c: 0,
+            dir: 1, // Mira hacia el Este al iniciar
             hp: 100,
             maxHp: 100,
             mp: 50,
             maxMp: 50,
-            atk: 14,
+            atk: 15,
             potions: 2,
             gold: 0
           },
@@ -746,348 +858,315 @@
         };
       }
 
-      /* ======================================================================
-         2. REFERENCIAS DOM
-         ====================================================================== */
       const dom = {
         shell: document.getElementById("game-shell"),
-        grid: document.getElementById("dungeon-grid"),
+        fpWorld: document.getElementById("fp-world"),
+        fpBackwall: document.getElementById("fp-backwall"),
+        fpSprite: document.getElementById("fp-sprite"),
+        fpTag: document.getElementById("fp-tag"),
+        fpHpBar: document.getElementById("fp-hp-bar"),
+        fpHpFill: document.getElementById("fp-hp-fill"),
+        facingBadge: document.getElementById("facing-badge"),
+        roomTitle: document.getElementById("room-title"),
+        roomSub: document.getElementById("room-sub"),
+        minimap: document.getElementById("minimap"),
         hpText: document.getElementById("hp-text"),
         hpFill: document.getElementById("hp-fill"),
-        hpRole: document.getElementById("hp-bar-role"),
         mpText: document.getElementById("mp-text"),
         mpFill: document.getElementById("mp-fill"),
-        mpRole: document.getElementById("mp-bar-role"),
         atkText: document.getElementById("atk-text"),
         potionsText: document.getElementById("potions-text"),
         goldText: document.getElementById("gold-text"),
-        roomStatus: document.getElementById("room-status"),
         logList: document.getElementById("log-list"),
+        btnTurnLeft: document.getElementById("btn-turn-left"),
+        btnForward: document.getElementById("btn-forward"),
+        btnTurnRight: document.getElementById("btn-turn-right"),
+        btnBack: document.getElementById("btn-back"),
         btnAttack: document.getElementById("btn-attack"),
         btnSkill: document.getElementById("btn-skill"),
+        btnInteract: document.getElementById("btn-interact"),
         btnPotion: document.getElementById("btn-potion"),
-        btnRest: document.getElementById("btn-rest"),
-        btnScan: document.getElementById("btn-scan"),
+        btnMeditate: document.getElementById("btn-meditate"),
         modal: document.getElementById("end-modal"),
         modalTitle: document.getElementById("modal-title"),
         modalDesc: document.getElementById("modal-desc"),
         btnRestart: document.getElementById("btn-restart")
       };
 
-      /* ======================================================================
-         3. UTILIDADES Y RETROALIMENTACIÓN VISUAL
-         ====================================================================== */
-      function addLog(message, category = "info") {
+      function logMsg(text, kind = "info") {
         const li = document.createElement("li");
-        li.className = `log-entry ${category}`;
-        li.textContent = message;
+        li.className = `log-entry ${kind}`;
+        li.textContent = text;
         dom.logList.prepend(li);
-        if (dom.logList.children.length > 25) {
+        if (dom.logList.children.length > 24) {
           dom.logList.removeChild(dom.logList.lastChild);
         }
       }
 
-      function triggerDamageShake() {
-        dom.shell.classList.remove("shake");
-        void dom.shell.offsetWidth; // Forzar reflow para reiniciar animación CSS
-        dom.shell.classList.add("shake");
+      function playAnim(el, cls) {
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
       }
 
-      function isAdjacent(r1, c1, r2, c2) {
-        return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
-      }
-
-      function getCurrentTile() {
+      function currentTile() {
         return state.grid[state.player.r][state.player.c];
       }
 
-      /* ======================================================================
-         4. LÓGICA DE JUEGO (EXPLORACIÓN, COMBATE Y ACCIONES)
-         ====================================================================== */
-      function movePlayer(targetR, targetC) {
+      function getFrontCoord(step = 1) {
+        const d = DIRS[state.player.dir];
+        return {
+          r: state.player.r + d.dr * step,
+          c: state.player.c + d.dc * step
+        };
+      }
+
+      function turn(delta) {
         if (state.gameOver || state.inCombat) return;
-        if (targetR < 0 || targetR >= GRID_SIZE || targetC < 0 || targetC >= GRID_SIZE) return;
-        if (!isAdjacent(state.player.r, state.player.c, targetR, targetC)) return;
-
-        state.player.r = targetR;
-        state.player.c = targetC;
-        const tile = getCurrentTile();
-        tile.revealed = true;
-
-        resolveTileEntry(tile);
+        state.player.dir = (state.player.dir + delta + 4) % 4;
+        playAnim(dom.fpWorld, "anim-step");
         render();
       }
 
-      function resolveTileEntry(tile) {
-        if (tile.cleared) {
-          addLog(`Avanzas a una cámara despejada (${tile.r + 1}, ${tile.c + 1}).`);
+      function step(forward = true) {
+        if (state.gameOver || state.inCombat) return;
+        const d = DIRS[state.player.dir];
+        const nr = state.player.r + (forward ? d.dr : -d.dr);
+        const nc = state.player.c + (forward ? d.dc : -d.dc);
+
+        if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) {
+          logMsg("Un muro de piedra cierra el paso en esa dirección.");
           return;
         }
 
-        switch (tile.type) {
-          case TILE_TYPES.EMPTY:
-            tile.cleared = true;
-            addLog("Solo ceniza y silencio en esta sala.");
-            break;
+        const target = state.grid[nr][nc];
+        target.seen = true;
 
-          case TILE_TYPES.CHEST: {
-            tile.cleared = true;
-            const roll = Math.random();
-            if (roll < 0.4) {
-              state.player.potions += 1;
-              addLog("¡Reliquia hallada! Obtienes 1 Poción de Sangre.", "loot");
-            } else if (roll < 0.75) {
-              state.player.atk += 3;
-              addLog("Afilas tu hoja con piedra rúnica (+3 ATK).", "loot");
-            } else {
-              const gold = 25 + Math.floor(Math.random() * 20);
-              state.player.gold += gold;
-              addLog(`Recolectas ${gold} fragmentos de ceniza dorada.`, "loot");
-            }
-            break;
-          }
+        if (target.type === TYPES.WALL) {
+          logMsg("Muro macizo: no puedes avanzar por aquí.");
+          render();
+          return;
+        }
 
-          case TILE_TYPES.TRAP: {
-            tile.cleared = true;
+        state.player.r = nr;
+        state.player.c = nc;
+        playAnim(dom.fpWorld, "anim-step");
+
+        if (!target.resolved) {
+          if (target.type === TYPES.ENEMY || target.type === TYPES.BOSS) {
+            state.inCombat = true;
+            logMsg(`¡${target.enemyName} surge de las sombras!`, "combat");
+          } else if (target.type === TYPES.TRAP) {
+            target.resolved = true;
             const dmg = 12;
             state.player.hp = Math.max(0, state.player.hp - dmg);
-            triggerDamageShake();
-            addLog(`¡Emboscada de espinas! Pierdes ${dmg} HP.`, "combat");
-            checkEndConditions();
-            break;
+            playAnim(dom.shell, "anim-hurt");
+            logMsg(`¡Trampa de púas activada! Recibes ${dmg} de daño.`, "combat");
+            checkDeath();
+          } else if (target.type === TYPES.EMPTY) {
+            target.resolved = true;
+            logMsg("Avanzas a una cámara silenciosa cubierta de ceniza.");
+          } else if (target.type === TYPES.CHEST) {
+            logMsg("Ves un cofre antiguo en la sala. Usa 'Investigar / Abrir'.", "loot");
           }
+        }
 
-          case TILE_TYPES.ENEMY:
-          case TILE_TYPES.BOSS:
-            state.inCombat = true;
-            addLog(`¡Un ${tile.enemyName} bloquea el paso! Prepárate para luchar.`, "combat");
-            break;
+        render();
+      }
+
+      function interactCurrent() {
+        if (state.gameOver || state.inCombat) return;
+        const tile = currentTile();
+        if (tile.type === TYPES.CHEST && !tile.resolved) {
+          tile.resolved = true;
+          const r = Math.random();
+          if (r < 0.4) {
+            state.player.potions += 1;
+            logMsg("Abres el cofre y hallas 1 Poción de Sangre.", "loot");
+          } else if (r < 0.75) {
+            state.player.atk += 3;
+            logMsg("Hallaste una piedra de afilar rúnica (+3 ATK).", "loot");
+          } else {
+            const gold = 25 + Math.floor(Math.random() * 20);
+            state.player.gold += gold;
+            logMsg(`Recolectas ${gold} monedas de ceniza del cofre.`, "loot");
+          }
+          render();
         }
       }
 
-      function playerAttack(useSkill = false) {
+      function attack(heavy = false) {
         if (!state.inCombat || state.gameOver) return;
-        const tile = getCurrentTile();
+        const enemy = currentTile();
+        let dmg = state.player.atk + Math.floor(Math.random() * 4);
 
-        let damage = state.player.atk + Math.floor(Math.random() * 4);
-        if (useSkill) {
+        if (heavy) {
           if (state.player.mp < 15) return;
           state.player.mp -= 15;
-          damage = Math.round(damage * 1.9);
-          addLog(`Invocas Llama Etérea: ${damage} de daño a ${tile.enemyName}.`, "magic");
+          dmg = Math.round(dmg * 1.9);
+          logMsg(`¡Rayo Etéreo impacta por ${dmg} de daño!`, "magic");
         } else {
-          addLog(`Atacas con tu acero: ${damage} de daño a ${tile.enemyName}.`, "combat");
+          logMsg(`Asestas un tajo por ${dmg} de daño.`, "combat");
         }
 
-        tile.enemyHp = Math.max(0, tile.enemyHp - damage);
+        enemy.hp = Math.max(0, enemy.hp - dmg);
+        playAnim(dom.fpSprite, "anim-step");
 
-        if (tile.enemyHp === 0) {
-          const wasBoss = tile.type === TILE_TYPES.BOSS;
-          tile.cleared = true;
+        if (enemy.hp === 0) {
+          const isBoss = enemy.type === TYPES.BOSS;
+          enemy.resolved = true;
           state.inCombat = false;
-          const lootGold = wasBoss ? 100 : 15;
-          state.player.gold += lootGold;
-          addLog(`¡${tile.enemyName} reducido a cenizas! (+${lootGold} oro)`, "loot");
-          if (wasBoss) {
-            endGame(true);
+          const reward = isBoss ? 100 : 15;
+          state.player.gold += reward;
+          logMsg(`${enemy.enemyName} ha sido derrotado (+${reward} oro).`, "loot");
+          if (isBoss) {
+            finishGame(true);
           }
         } else {
-          enemyTurn(tile);
+          const eDmg = Math.max(2, enemy.atk + Math.floor(Math.random() * 4) - 1);
+          state.player.hp = Math.max(0, state.player.hp - eDmg);
+          playAnim(dom.shell, "anim-hurt");
+          logMsg(`${enemy.enemyName} contraataca e inflige ${eDmg} de daño.`, "combat");
+          checkDeath();
         }
 
         render();
       }
 
-      function enemyTurn(tile) {
-        const dmg = Math.max(2, tile.enemyAtk + Math.floor(Math.random() * 4) - 1);
-        state.player.hp = Math.max(0, state.player.hp - dmg);
-        triggerDamageShake();
-        addLog(`${tile.enemyName} contraataca y te inflige ${dmg} HP.`, "combat");
-        checkEndConditions();
-      }
-
-      function usePotion() {
+      function drinkPotion() {
         if (state.gameOver || state.player.potions <= 0 || state.player.hp >= state.player.maxHp) return;
         state.player.potions -= 1;
-        const heal = 35;
-        state.player.hp = Math.min(state.player.maxHp, state.player.hp + heal);
-        addLog(`Bebes una poción carmesí (+${heal} HP).`, "heal");
+        state.player.hp = Math.min(state.player.maxHp, state.player.hp + 35);
+        logMsg("Bebes una poción y recuperas 35 HP.", "heal");
         render();
       }
 
-      function restAction() {
-        if (state.gameOver || state.inCombat) return;
-        const recoverMp = 15;
-        state.player.mp = Math.min(state.player.maxMp, state.player.mp + recoverMp);
-        addLog(`Meditas entre las sombras (+${recoverMp} MP).`, "magic");
-
-        // 30% de probabilidad de sufrir daño por el frío de la cripta
-        if (Math.random() < 0.3) {
+      function meditate() {
+        if (state.gameOver || state.inCombat || state.player.mp >= state.player.maxMp) return;
+        state.player.mp = Math.min(state.player.maxMp, state.player.mp + 15);
+        logMsg("Canalizas éter en la penumbra (+15 MP).", "magic");
+        if (Math.random() < 0.28) {
           state.player.hp = Math.max(0, state.player.hp - 6);
-          triggerDamageShake();
-          addLog("El frío espectral muerde tu carne mientras descansas (-6 HP).", "combat");
-          checkEndConditions();
+          playAnim(dom.shell, "anim-hurt");
+          logMsg("La cripta drena 6 HP de tu vitalidad.", "combat");
+          checkDeath();
         }
         render();
       }
 
-      function scanSurroundings() {
-        if (state.gameOver || state.player.mp < 10) return;
-        state.player.mp -= 10;
-        let revealedCount = 0;
-
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            if (isAdjacent(state.player.r, state.player.c, r, c) && !state.grid[r][c].revealed) {
-              state.grid[r][c].revealed = true;
-              revealedCount++;
-            }
-          }
-        }
-
-        addLog(
-          revealedCount > 0
-            ? `Tu visión etérea revela ${revealedCount} cámara(s) contigua(s).`
-            : "No hay salas ocultas adyacentes.",
-          "magic"
-        );
-        render();
-      }
-
-      function checkEndConditions() {
+      function checkDeath() {
         if (state.player.hp <= 0) {
-          endGame(false);
+          finishGame(false);
         }
       }
 
-      function endGame(victory) {
+      function finishGame(win) {
         state.gameOver = true;
-        dom.modal.classList.add("active", victory ? "victory" : "defeat");
-        dom.modal.classList.remove(victory ? "defeat" : "victory");
-        dom.modalTitle.textContent = victory ? "Victoria en la Cripta" : "Has Caído";
-        dom.modalDesc.textContent = victory
-          ? `El Guardián ha caído. Escapas de la Cripta de Ceniza con ${state.player.gold} fragmentos de oro.`
-          : "Tu llama vital se ha extinguido en la oscuridad de la cripta.";
+        dom.modal.classList.add("active", win ? "victory" : "defeat");
+        dom.modal.classList.remove(win ? "defeat" : "victory");
+        dom.modalTitle.textContent = win ? "Cripta Conquistada" : "Has Sucumbido";
+        dom.modalDesc.textContent = win
+          ? `Venciste al Guardián de Ceniza con ${state.player.gold} de oro acumulado.`
+          : "Tu linterna se apaga en las profundidades de la cripta.";
       }
 
-      /* ======================================================================
-         5. RENDERIZADO DE INTERFAZ
-         ====================================================================== */
-      function getTileIcon(tile, isCurrent) {
-        if (isCurrent) {
-          return state.inCombat ? (tile.type === TILE_TYPES.BOSS ? "💀" : "⚔️") : "🧙";
-        }
-        if (!tile.revealed) return "·";
-        if (tile.cleared) return "▫";
+      function renderScene() {
+        const tile = currentTile();
+        const front = getFrontCoord(1);
+        const frontTile =
+          front.r >= 0 && front.r < SIZE && front.c >= 0 && front.c < SIZE
+            ? state.grid[front.r][front.c]
+            : null;
 
-        switch (tile.type) {
-          case TILE_TYPES.ENEMY: return "⚔️";
-          case TILE_TYPES.BOSS: return "💀";
-          case TILE_TYPES.CHEST: return "📦";
-          case TILE_TYPES.TRAP: return "🕸️";
-          default: return "▫";
+        dom.facingBadge.textContent = DIRS[state.player.dir].name;
+        dom.roomTitle.textContent = `Cámara [${state.player.r + 1}, ${state.player.c + 1}]`;
+        dom.roomSub.textContent = state.inCombat
+          ? `En combate contra ${tile.enemyName}`
+          : tile.resolved
+            ? "Sala explorada"
+            : "Sala sin explorar";
+
+        dom.fpBackwall.className = "fp-backwall";
+        dom.fpSprite.className = "fp-sprite";
+        dom.fpHpBar.style.display = "none";
+
+        if (state.inCombat) {
+          dom.fpSprite.textContent = tile.type === TYPES.BOSS ? "💀" : "👻";
+          if (tile.type === TYPES.BOSS) dom.fpSprite.classList.add("boss-sprite");
+          dom.fpTag.textContent = `${tile.enemyName} (${tile.hp}/${tile.maxHp} HP)`;
+          dom.fpHpBar.style.display = "block";
+          dom.fpHpFill.style.width = `${(tile.hp / tile.maxHp) * 100}%`;
+          return;
+        }
+
+        if (tile.type === TYPES.CHEST && !tile.resolved) {
+          dom.fpSprite.textContent = "📦";
+          dom.fpTag.textContent = "Cofre sellado aquí";
+          return;
+        }
+
+        if (!frontTile || frontTile.type === TYPES.WALL) {
+          dom.fpBackwall.classList.add("blocked-wall");
+          dom.fpSprite.textContent = "🧱";
+          dom.fpTag.textContent = "Muro de piedra infranqueable";
+          return;
+        }
+
+        dom.fpBackwall.classList.add("open-path");
+        if (frontTile.seen && !frontTile.resolved && frontTile.type === TYPES.BOSS) {
+          dom.fpSprite.textContent = "💀";
+          dom.fpSprite.classList.add("boss-sprite");
+          dom.fpTag.textContent = "Presencia letal al frente";
+        } else if (frontTile.seen && !frontTile.resolved && frontTile.type === TYPES.ENEMY) {
+          dom.fpSprite.textContent = "👻";
+          dom.fpTag.textContent = "Silueta hostil al frente";
+        } else if (frontTile.seen && !frontTile.resolved && frontTile.type === TYPES.CHEST) {
+          dom.fpSprite.textContent = "📦";
+          dom.fpTag.textContent = "Cofre visible al frente";
+        } else {
+          dom.fpSprite.textContent = "🕯️";
+          dom.fpTag.textContent = "Pasillo oscuro adelante";
+        }
+      }
+
+      function renderMinimap() {
+        dom.minimap.innerHTML = "";
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const cell = state.grid[r][c];
+            const div = document.createElement("div");
+            div.className = "mm-cell";
+            const isHere = state.player.r === r && state.player.c === c;
+            if (cell.seen) div.classList.add("seen");
+            if (r === SIZE - 1 && c === SIZE - 1) div.classList.add("boss-hint");
+            if (isHere) {
+              div.classList.add("here");
+              const arrows = ["↑", "→", "↓", "←"];
+              div.textContent = arrows[state.player.dir];
+            } else if (cell.type === TYPES.WALL && cell.seen) {
+              div.textContent = "■";
+            }
+            dom.minimap.appendChild(div);
+          }
         }
       }
 
       function render() {
-        const { player, grid, inCombat, gameOver } = state;
+        const { player, inCombat, gameOver } = state;
+        const tile = currentTile();
 
-        // Actualizar HUD
         dom.hpText.textContent = `${player.hp} / ${player.maxHp}`;
         dom.hpFill.style.width = `${(player.hp / player.maxHp) * 100}%`;
-        dom.hpRole.setAttribute("aria-valuenow", player.hp);
 
         dom.mpText.textContent = `${player.mp} / ${player.maxMp}`;
         dom.mpFill.style.width = `${(player.mp / player.maxMp) * 100}%`;
-        dom.mpRole.setAttribute("aria-valuenow", player.mp);
 
         dom.atkText.textContent = player.atk;
         dom.potionsText.textContent = player.potions;
         dom.goldText.textContent = player.gold;
 
-        const currentTile = getCurrentTile();
-        dom.roomStatus.textContent = inCombat
-          ? `Combate: ${currentTile.enemyName} (${currentTile.enemyHp}/${currentTile.enemyMaxHp} HP)`
-          : `Cámara [${player.r + 1}, ${player.c + 1}] — ${currentTile.cleared ? "Despejada" : "Activa"}`;
-
-        // Actualizar Botones
-        dom.btnAttack.disabled = !inCombat || gameOver;
-        dom.btnSkill.disabled = !inCombat || player.mp < 15 || gameOver;
-        dom.btnPotion.disabled = player.potions <= 0 || player.hp >= player.maxHp || gameOver;
-        dom.btnRest.disabled = inCombat || player.mp >= player.maxMp || gameOver;
-        dom.btnScan.disabled = player.mp < 10 || gameOver;
-
-        // Renderizar Grid 5x5
-        dom.grid.innerHTML = "";
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            const tile = grid[r][c];
-            const isCurrent = player.r === r && player.c === c;
-            const reachable = !inCombat && !gameOver && isAdjacent(player.r, player.c, r, c);
-
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "tile";
-            if (tile.revealed) btn.classList.add("revealed");
-            if (isCurrent) btn.classList.add("current");
-            if (reachable) btn.classList.add("reachable");
-            if ((tile.type === TILE_TYPES.ENEMY || tile.type === TILE_TYPES.BOSS) && !tile.cleared) {
-              btn.classList.add("enemy-tile");
-            }
-
-            btn.disabled = !reachable;
-            btn.setAttribute("aria-label", `Sala ${r + 1}, ${c + 1}${isCurrent ? " (Posición actual)" : ""}`);
-
-            const iconSpan = document.createElement("span");
-            iconSpan.textContent = getTileIcon(tile, isCurrent);
-            btn.appendChild(iconSpan);
-
-            if (isCurrent && inCombat) {
-              const sub = document.createElement("span");
-              sub.className = "tile-sub";
-              sub.textContent = `${tile.enemyHp} HP`;
-              btn.appendChild(sub);
-            }
-
-            if (reachable) {
-              btn.addEventListener("click", () => movePlayer(r, c));
-            }
-
-            dom.grid.appendChild(btn);
-          }
-        }
-      }
-
-      function initGame() {
-        state = createInitialState();
-        dom.modal.classList.remove("active", "victory", "defeat");
-        dom.logList.innerHTML = "";
-        addLog("Desciendes a la Cripta de Ceniza. Encuentra y derrota al Guardián.");
-        render();
-      }
-
-      /* ======================================================================
-         6. EVENT LISTENERS Y CONTROLES DE TECLADO
-         ====================================================================== */
-      dom.btnAttack.addEventListener("click", () => playerAttack(false));
-      dom.btnSkill.addEventListener("click", () => playerAttack(true));
-      dom.btnPotion.addEventListener("click", usePotion);
-      dom.btnRest.addEventListener("click", restAction);
-      dom.btnScan.addEventListener("click", scanSurroundings);
-      dom.btnRestart.addEventListener("click", initGame);
-
-      window.addEventListener("keydown", (e) => {
-        if (state.gameOver || state.inCombat) return;
-        const { r, c } = state.player;
-        if (e.key === "ArrowUp" || e.key === "w") movePlayer(r - 1, c);
-        if (e.key === "ArrowDown" || e.key === "s") movePlayer(r + 1, c);
-        if (e.key === "ArrowLeft" || e.key === "a") movePlayer(r, c - 1);
-        if (e.key === "ArrowRight" || e.key === "d") movePlayer(r, c + 1);
-      });
-
-      // Arranque inicial
-      initGame();
-    })();
-  </script>
-</body>
-</html>
+        const canMove = !inCombat && !gameOver;
+        dom.btnTurnLeft.disabled = !canMove;
+        dom.btnTurnRight.disabled = !canMove;
+        dom.btnForward.disabled = !canMove;
+        dom.btnBack.disabled = !canMove;
